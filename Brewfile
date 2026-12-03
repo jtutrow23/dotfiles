@@ -1,3 +1,6 @@
+# Taps
+tap "sozercan/repo", trusted: true
+
 # Shell and terminal
 brew "bash"
 brew "zsh"
@@ -135,3 +138,7 @@ cask "shottr"
 # Other apps
 cask "sozercan/repo/kaset", trusted: true
 
+# Mac App Store
+mas "Apple Configurator", id: 1037126344
+mas "Mononote", id: 6788222857
+mas "Numbers", id: 361304891
