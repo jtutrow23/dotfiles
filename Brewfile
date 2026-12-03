@@ -42,7 +42,6 @@ brew "git-filter-repo"
 brew "lazygit"
 
 # Development tooling
-brew "mise"
 brew "uv"
 
 # Databases and local services
@@ -107,7 +106,6 @@ cask "istat-menus"
 cask "lunar"
 cask "mac-mouse-fix"
 cask "mediamate"
-cask "notchnook"
 cask "rectangle-pro"
 cask "swish"
 cask "thaw"

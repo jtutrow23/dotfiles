@@ -1,24 +1,5 @@
 #!/usr/bin/env python3
-"""
-Fast, defensive Safari local-data wipe for macOS.
-
-Dry-run by default. Nothing is deleted unless --apply is supplied.
-
-Scopes:
-  cache    Browser/WebKit caches only.
-  history  History/recent tabs/download list/icons/metadata plus caches.
-  full     Everything above plus local cookies and WebsiteData.
-
-Key safety/performance behavior:
-  - One lsof snapshot for the current user; never one lsof call per candidate.
-  - If any member of a SQLite family is open, that entire family is skipped.
-  - Open unrelated files are skipped; they do not abort the whole cleanup.
-  - Every file is revalidated immediately before unlinking.
-  - Optional Safari/Passwords process termination is limited to current-user PIDs.
-
-Preserves bookmarks, passwords, Keychain data, extensions, passkeys and
-credential-like paths. Does not claim to erase remote/iCloud-synced history.
-"""
+"""Clean local Safari data on macOS."""
 
 from __future__ import annotations
 
@@ -292,7 +273,7 @@ def terminate_safari_stack(force: bool, wait_seconds: float) -> None:
     if remaining:
         print(
             f"Safari stack: {len(remaining)} process(es) remain or respawned; "
-            "open files will be skipped safely.",
+            "open files will be skipped.",
             flush=True,
         )
     else:
@@ -300,7 +281,6 @@ def terminate_safari_stack(force: bool, wait_seconds: float) -> None:
 
 
 def open_file_snapshot(timeout: float = 20.0) -> set[Path]:
-    """Take ONE lsof snapshot of current-user open filesystem paths."""
     username = os.environ.get("USER")
     if not username:
         import pwd
@@ -403,14 +383,17 @@ def print_progress(current: int, total: int) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="Example: safari-wipe.py --scope full --apply --kill-safari --force-kill --yes",
+    )
     parser.add_argument(
         "--scope",
         choices=("cache", "history", "full"),
         default="full",
-        help="Cleanup scope (default: full; still dry-run unless --apply).",
+        help="cache: caches; history: caches and history; full: also cookies and website data (default).",
     )
-    parser.add_argument("--apply", action="store_true", help="Actually delete eligible files.")
+    parser.add_argument("--apply", action="store_true", help="Delete eligible files (default: dry run).")
     parser.add_argument(
         "--yes",
         action="store_true",
@@ -419,7 +402,7 @@ def main() -> int:
     parser.add_argument(
         "--quiet",
         action="store_true",
-        help="Show summary only instead of every candidate path.",
+        help="Omit the per-file inventory.",
     )
     parser.add_argument(
         "--kill-safari",
@@ -519,7 +502,7 @@ def main() -> int:
 
         if open_families:
             print(
-                f"SQLite safety: skipping {len(open_families):,} open "
+                f"Skipping {len(open_families):,} open "
                 "database family/families."
             )
             for family in sorted(open_families, key=str):
@@ -527,7 +510,7 @@ def main() -> int:
 
         if open_non_sqlite:
             print(
-                f"Open-file safety: skipping {len(open_non_sqlite):,} "
+                f"Skipping {len(open_non_sqlite):,} "
                 "directly-open non-SQLite candidate(s)."
             )
             for path in sorted(open_non_sqlite, key=str)[:20]:
