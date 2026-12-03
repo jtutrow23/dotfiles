@@ -77,7 +77,7 @@ eval "$(zoxide init zsh)"
 
 # ── mise ─────────────────────────────────────────────────────
 
-eval "$(mise activate zsh)"
+eval "$("$HOME/.local/bin/mise" activate zsh)"
 
 # ── Aliases ──────────────────────────────────────────────────
 
